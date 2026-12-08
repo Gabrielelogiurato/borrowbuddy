@@ -1,0 +1,19 @@
+# Umgebungsvariablen und Zugangsdaten
+.env
+.env.*
+!.env.example
+
+# Abhängigkeiten und Build
+node_modules/
+.next/
+dist/
+build/
+
+# Hosting
+.vercel
+
+# Betriebssystem und Editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
