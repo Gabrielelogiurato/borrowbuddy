@@ -78,4 +78,65 @@ für überlappende Zeiträume anfragen können und das System dabei korrekt blei
 
 ## Kritische Umsetzungspunkte für Aufgabe 12
 
-<!-- Dieser Abschnitt wird von Wellington ergänzt. -->
+Drei Punkte, die der Prototyp echt können muss. Nicht als Klick-Attrappe, sondern mit
+echten Daten aus der Datenbank. Alles andere kommt erst danach.
+
+### 1. Verfügbarkeit am Wunschdatum
+
+**Was umgesetzt wird:** Beim Suchen gibt man einen Zeitraum an. Die Trefferliste zeigt nur
+Gegenstände, die in diesem Zeitraum frei sind. Besetzte Gegenstände werden ausgegraut und
+lassen sich nicht anfragen.
+
+**Abgeleitet aus:** dem Risiko «Überlappende Ausleihzeiträume werden nicht erkannt» und aus
+dem Ergebnis unserer fünf Nutzertests in Aufgabe 9: Vier von fünf Testpersonen haben
+übersehen, ob der Gegenstand am gewünschten Tag überhaupt frei ist.
+
+**Warum das wichtig ist:** Das ist der Punkt, an dem die Idee technisch und inhaltlich
+gleichzeitig scheitern kann. Wenn ein Gegenstand doppelt vergeben wird, steht jemand ohne
+Adapter vor der Präsentation. Genau das soll BorrowBuddy verhindern.
+
+**Wie wir prüfen:** Automatische Tests für fünf Überlappungsfälle (davor, danach, exakt
+gleich, teilweise überlappend, vollständig eingeschlossen). Zusätzlich manuell: zwei Konten
+fragen denselben Gegenstand für denselben Tag an.
+
+**Erfolg heisst:** Alle fünf Testfälle laufen grün, und die zweite Anfrage für einen bereits
+belegten Zeitraum wird abgelehnt statt angenommen.
+
+### 2. Durchgängiger Ausleihfluss über zwei Konten
+
+**Was umgesetzt wird:** Konto A stellt eine Ausleihanfrage, Konto B sieht sie und bestätigt
+oder lehnt ab, der Status ändert sich bei beiden sichtbar. Der Status steht in der Datenbank,
+nicht nur im Browser.
+
+**Abgeleitet aus:** den Risiken «Niemand im Team hat bisher mit Supabase gearbeitet» und
+«Row Level Security ist falsch konfiguriert». Beide zeigen sich erst, wenn zwei verschiedene
+Konten dieselben Daten unterschiedlich sehen sollen.
+
+**Warum das wichtig ist:** Das ist unser Two-Sided Market in einem einzigen Ablauf. Ohne
+funktionierenden Statuswechsel zwischen zwei Personen ist BorrowBuddy nur ein Katalog.
+
+**Wie wir prüfen:** Mit zwei Testkonten den ganzen Weg durchspielen: anfragen, bestätigen,
+Status prüfen. Danach dasselbe mit Ablehnen. Zusätzlich prüfen, dass Konto B keine fremden
+Ausleihen sieht.
+
+**Erfolg heisst:** Nach dem Bestätigen durch Konto B steht die Ausleihe bei beiden Konten auf
+«bestätigt», und ein drittes Konto sieht davon nichts.
+
+### 3. Deployment aus dem Repository mit angebundener Datenbank
+
+**Was umgesetzt wird:** Ein Push auf `main` führt zu einer öffentlich erreichbaren Version,
+die mit der echten Datenbank arbeitet. Die Zugangsdaten liegen als Umgebungsvariablen beim
+Hosting, nicht im Code.
+
+**Abgeleitet aus:** den Risiken «Das Deployment mit Datenbankanbindung scheitert» und
+«Supabase-Zugangsdaten landen im Repository».
+
+**Warum das wichtig ist:** Lokal läuft fast alles. Ein PoC gilt erst als bewiesen, wenn er
+auch deployt läuft. Je später wir das erste Mal deployen, desto teurer wird der Fehler.
+
+**Wie wir prüfen:** In der ersten Prototyp-Lektion deployen, auch mit fast leerer App. Danach
+nach jedem grösseren Schritt. Im Repository mit einer Suche nach Schlüsselwörtern prüfen, dass
+keine Keys eingecheckt sind.
+
+**Erfolg heisst:** Die deployte Version legt einen Gegenstand an, und der Datensatz ist
+danach auch in der Datenbank sichtbar. Im Repository findet sich kein einziger Key.
