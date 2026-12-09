@@ -74,7 +74,30 @@ für überlappende Zeiträume anfragen können und das System dabei korrekt blei
 
 ## Technische Risiken
 
-<!-- Dieser Abschnitt wird von Mahmood ergänzt. -->
+Sortiert nach Dringlichkeit: zuerst hohe Wahrscheinlichkeit und hohe Auswirkung.
+Mit «Annahme» markierte Risiken müssen wir im Team bestätigen, bevor wir sie so stehen lassen.
+
+| Risiko | Wahrscheinlichkeit | Auswirkung | Massnahme |
+| --- | --- | --- | --- |
+| Niemand im Team hat bisher mit Supabase gearbeitet (Annahme, im Team zu bestätigen) | hoch | hoch | In der ersten Prototyp-Lektion einen Spike machen: Tabelle anlegen, einen Datensatz schreiben und wieder lesen. Klappt das nach zwei Lektionen nicht, weichen wir auf eine einfachere Ablage aus (SQLite oder eine JSON-Datei auf dem Server), damit der Kernfluss trotzdem steht. |
+| Überlappende Ausleihzeiträume werden nicht erkannt, ein Gegenstand wird doppelt vergeben | mittel | hoch | Die Überlappungsprüfung als Erstes umsetzen und mit automatischen Tests gegen fünf Fälle absichern: davor, danach, exakt gleich, teilweise überlappend, vollständig eingeschlossen. |
+| Supabase-Zugangsdaten landen im Repository | mittel | hoch | Keys ausschliesslich in `.env.local`, `.env*` steht in `.gitignore`. Vor dem ersten Push den Diff prüfen. Auf Vercel werden die Keys als Umgebungsvariablen hinterlegt, nie im Code. |
+| Row Level Security ist falsch konfiguriert, jede Person sieht oder ändert fremde Ausleihen | mittel | hoch | RLS von Anfang an aktivieren statt am Schluss. Policies mit einem zweiten Testkonto prüfen: Konto B darf eine Ausleihe von Konto A weder sehen noch ändern. |
+| Das Deployment mit Datenbankanbindung scheitert an Umgebungsvariablen oder am Build | mittel | hoch | Schon in der ersten Prototyp-Lektion deployen, auch mit fast leerer App. Danach nach jedem grösseren Schritt erneut, damit ein Fehler sofort auffällt. |
+| Vier Personen arbeiten gleichzeitig an wenigen Dateien, es gibt viele Merge-Konflikte | hoch | mittel | Pro Person eine klare Dateizuständigkeit, kleine Pull Requests, täglich `main` in den eigenen Branch ziehen statt einmal am Schluss. |
+| Next.js und TypeScript sind im Team unterschiedlich gut bekannt (Annahme, im Team zu bestätigen) | hoch | mittel | Das Projektgerüst gemeinsam zu viert aufsetzen, danach die ersten beiden Funktionen zu zweit programmieren, damit niemand abgehängt wird. |
+| Die Zeit reicht nicht für alle sieben MVP-Funktionen aus der Vorbereitung | hoch | mittel | Kernfluss zuerst, der Rest wird bewusst gestrichen statt halbfertig gelassen. Nach jeder Lektion deployen, damit immer eine lauffähige Version existiert. |
+| Die Prüfung auf eine Schul-E-Mail-Adresse lässt sich nicht sauber umsetzen | mittel | mittel | Für den PoC nur die Domain der E-Mail prüfen und diese Vereinfachung offen dokumentieren. Eine echte Verifizierung über die Schule ist nicht Teil des PoC. |
+| Zwei Nutzerrollen gleichzeitig zu testen ist umständlich, weil man zwei Konten braucht | hoch | tief | Zwei feste Testkonten und Startdaten (Seed) anlegen. Die Zugangsdaten teilen wir im Team, nicht im Repository. |
+| Bild-Upload über Supabase Storage ist unbekannt und kostet Zeit | mittel | tief | Das Bild bleibt im PoC optional. Wir verwenden die einfachen Grafiken aus dem Klick-Prototyp und bauen den Upload nur, wenn am Schluss Zeit bleibt. |
+
+### Offene Annahmen
+
+Der Technologie-Stack (Next.js, TypeScript, Supabase, Vercel) steht bisher nur als Vorschlag
+in unserer MVP-Vorbereitung aus Aufgabe 8. Das Team hat ihn noch nicht verbindlich bestätigt.
+Solange das offen ist, sind alle Risiken, die sich auf diesen Stack beziehen, ebenfalls
+vorläufig. Diese Entscheidung treffen wir in der ersten Lektion von Aufgabe 12.
+
 
 ## Kritische Umsetzungspunkte für Aufgabe 12
 
