@@ -1,0 +1,39 @@
+name: CI
+
+# Läuft bei jedem Push und bei jedem Pull Request auf main.
+# Solange dieser Ablauf rot ist, lässt sich der Pull Request nicht mergen,
+# und ohne Merge auf main deployed Vercel nichts.
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  pruefen:
+    name: Lint, Tests und Build
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Code holen
+        uses: actions/checkout@v5
+
+      - name: Node einrichten
+        uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+
+      # npm ci statt npm install: installiert genau die Versionen aus
+      # package-lock.json, damit der Ablauf hier dasselbe baut wie wir lokal.
+      - name: Pakete installieren
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Tests
+        run: npm test
+
+      - name: Build
+        run: npm run build
