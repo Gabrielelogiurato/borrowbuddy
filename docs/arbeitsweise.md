@@ -62,45 +62,46 @@ Guardrails sind harte Prüfungen, die verhindern, dass fehlerhafter Code auf `ma
 Eine AGENTS.md oder CLAUDE.md gehört ausdrücklich **nicht** dazu: Sie ist eine Bitte an die
 KI und prüft nichts.
 
-**Aktuell eingerichtet:**
-
-- Noch keine technische Guardrail. In Aufgabe 11 steht die Planung, eingerichtet wird in
-  Aufgabe 12.
-- Was bereits gelebt wird, aber nur als Teamregel und nicht technisch erzwungen: Arbeit auf
-  Feature-Branches, Pull Request statt direktem Push, Review durch eine andere Person.
-
-**Geschützter `main`: bewusste Einschränkung**
-
-GitHub erlaubt den Branch-Schutz und die neueren Rulesets bei **privaten** Repositories im
-Gratis-Tarif nicht. Beide Versuche wurden mit `403 Upgrade to GitHub Pro or make this
-repository public` abgelehnt.
-
-Wir haben uns entschieden, das Repository **privat zu lassen**, damit nicht die ganze Klasse
-unseren Stand mitlesen kann, solange alle an derselben Aufgabe arbeiten. Damit verzichten wir
-bewusst auf die technische Merge-Sperre.
-
-Das heisst konkret:
-
-- Die Pull-Request-Pflicht und das Review sind bei uns eine **Teamabmachung**, keine
-  technisch erzwungene Prüfung. Wir behaupten nicht, dass `main` geschützt sei.
-- Die übrigen Guardrails sind davon nicht betroffen. Linter, automatische Tests,
-  Pre-Commit-Hook und die CI laufen auch bei einem privaten Repository im Gratis-Tarif und
-  prüfen tatsächlich.
-- Nachvollziehbar bleibt es trotzdem: Wer direkt auf `main` pusht, sieht man im Git-Verlauf
-  sofort.
-
-**Geplant für Aufgabe 12:**
+**Eingerichtet:**
 
 | Guardrail | Was sie prüft | Wann sie greift |
 | --- | --- | --- |
-| ESLint und Prettier | Code-Stil und offensichtliche Fehler | lokal und in der CI |
-| Automatische Tests (Vitest) | Verfügbarkeitslogik und Statuswechsel | lokal und in der CI |
-| Pre-Commit-Hook (husky und lint-staged) | Linter über die geänderten Dateien | vor jedem Commit |
-| GitHub Actions | Linter, Tests und Build bei jedem Pull Request | bei jedem Push und Pull Request |
-| Geschützter `main`-Branch | *nicht möglich, siehe Abschnitt oben* | — |
-| Review durch eine andere Person | mindestens eine Freigabe vor dem Merge | Teamabmachung, nicht erzwungen |
+| ESLint | Code-Stil und offensichtliche Fehler | vor jedem Commit und in der CI |
+| Automatische Tests (Vitest) | Verfügbarkeitslogik und Statuswechsel | vor jedem Commit und in der CI |
+| Pre-Commit-Hook | Linter und Tests über das ganze Projekt | vor jedem Commit |
+| GitHub Actions | Linter, Tests und Build | bei jedem Push und Pull Request |
+| Geschützter `main`-Branch | Freigabe und grüne CI vor dem Merge | bei jedem Merge |
 
-Die Reihenfolge beim Einrichten: zuerst die CI mit Linter und Tests, danach der
-Pre-Commit-Hook. Die CI ist wichtiger, weil sie bei jedem Pull Request greift und niemand sie
-versehentlich überspringen kann. Der Pre-Commit-Hook fängt Fehler früher ab, lässt sich aber
-mit `--no-verify` umgehen.
+Die Einzelheiten und die Nachweise, dass die Guardrails tatsächlich Code aufgehalten haben,
+stehen in [guardrails.md](guardrails.md).
+
+**Korrektur gegenüber Aufgabe 11**
+
+In Aufgabe 11 stand an dieser Stelle, ein geschützter `main` sei für uns nicht möglich.
+GitHub erlaubt den Branch-Schutz bei **privaten** Repositories im Gratis-Tarif nicht, beide
+Versuche wurden mit `403 Upgrade to GitHub Pro or make this repository public` abgelehnt.
+Wir hatten uns deshalb entschieden, das Repository privat zu lassen und auf die technische
+Merge-Sperre zu verzichten.
+
+Für Aufgabe 12 haben wir anders entschieden und das Repository **öffentlich** geschaltet.
+Damit ist der Branch-Schutz aktiv. Der Preis dafür ist, dass die Klasse unseren Stand
+mitlesen kann. Das haben wir in Kauf genommen, weil eine Merge-Sperre, die wirklich sperrt,
+mehr wert ist als ein Vorsprung beim Abschreiben.
+
+**Pre-Commit-Hook ohne zusätzliche Pakete**
+
+In Aufgabe 11 war husky mit lint-staged geplant. Umgesetzt haben wir es als einfaches
+Shell-Skript unter `.githooks/pre-commit`, eingeschaltet über `git config core.hooksPath
+.githooks`. Das spart zwei Abhängigkeiten, und der Hook liegt trotzdem im Repository, sodass
+ihn alle im Team haben und Änderungen daran im Review sichtbar sind.
+
+Der Hook prüft das ganze Projekt statt nur die geänderten Dateien. Bei einem Projekt dieser
+Grösse dauert das unter zwei Sekunden, und wir fangen damit auch Fehler, die eine Änderung
+an anderer Stelle verursacht hat.
+
+**Reihenfolge und Zusammenspiel**
+
+Zuerst die CI mit Linter und Tests, danach der Pre-Commit-Hook. Die CI ist wichtiger, weil
+sie bei jedem Pull Request greift und niemand sie versehentlich überspringen kann. Der
+Pre-Commit-Hook fängt Fehler früher ab, lässt sich aber mit `--no-verify` umgehen. Beide
+prüfen dasselbe, und das mit Absicht: Was am Hook vorbeikommt, hält die CI auf.
