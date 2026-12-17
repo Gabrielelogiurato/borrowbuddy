@@ -1,0 +1,49 @@
+.seite {
+  display: grid;
+  gap: 3rem;
+  padding: 2rem var(--rand) 4rem;
+}
+
+.seite h1 {
+  font-size: clamp(2.25rem, 6vw, 4.5rem);
+  font-weight: 800;
+  font-stretch: 112%;
+  letter-spacing: -0.02em;
+}
+
+.seite h2 {
+  padding-bottom: 0.75rem;
+  font-size: 1.75rem;
+}
+
+.zeile {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1.5fr) auto;
+  gap: 0.25rem 2rem;
+  align-items: center;
+  padding: 1rem 0;
+  border-top: 1px solid var(--hellgrau);
+}
+
+.zeile h3 {
+  font-size: 1.25rem;
+}
+
+.zeile h3 a {
+  text-decoration: none;
+}
+
+.zeile h3 a:hover {
+  text-decoration: underline;
+}
+
+@media (max-width: 48rem) {
+  .zeile {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: start;
+  }
+
+  .zeile > :last-child {
+    margin-top: 0.5rem;
+  }
+}

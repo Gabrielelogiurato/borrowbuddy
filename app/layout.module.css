@@ -1,0 +1,54 @@
+.kopf {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 2rem;
+  padding: 1rem var(--rand);
+  background: var(--gruen);
+  color: var(--weiss);
+}
+
+.name {
+  font-size: 1.25rem;
+  font-weight: 800;
+  font-stretch: 115%;
+  text-decoration: none;
+}
+
+.navigation {
+  display: flex;
+  gap: 1.5rem;
+}
+
+.navigation a {
+  padding: 0.25rem 0;
+  text-decoration: none;
+}
+
+.navigation a:hover {
+  text-decoration: underline;
+}
+
+.person {
+  margin-left: auto;
+}
+
+/* Erscheint erst, wenn man mit der Tabulatortaste darauf landet. */
+.sprunglink {
+  position: absolute;
+  left: -100vw;
+}
+
+.sprunglink:focus {
+  left: 0;
+  z-index: 1;
+  padding: 1rem;
+  background: var(--weiss);
+}
+
+@media (max-width: 40rem) {
+  .navigation {
+    order: 1;
+    width: 100%;
+  }
+}

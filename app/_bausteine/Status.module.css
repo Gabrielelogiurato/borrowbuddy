@@ -1,0 +1,34 @@
+.status {
+  display: inline-block;
+  min-width: 9.5rem;
+  padding: 0.25rem 0.75rem;
+  border: 2px solid;
+  font-weight: 700;
+  text-align: center;
+}
+
+/* Noch offen: nur gestrichelter Umriss */
+.angefragt {
+  border-color: var(--gruen);
+  border-style: dashed;
+  color: var(--gruen);
+}
+
+/* Gilt: voll ausgefüllt */
+.bestaetigt {
+  border-color: var(--gruen);
+  background: var(--gruen);
+  color: var(--weiss);
+}
+
+/* Nicht zustande gekommen: dunkel ausgefüllt */
+.abgelehnt {
+  border-color: var(--dunkelgrau);
+  background: var(--dunkelgrau);
+  color: var(--weiss);
+}
+
+/* Abgeschlossen: tritt in den Hintergrund */
+.zurueckgegeben {
+  border-color: var(--hellgrau);
+}
