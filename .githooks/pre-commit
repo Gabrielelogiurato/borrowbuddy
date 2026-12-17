@@ -1,0 +1,19 @@
+#!/bin/sh
+#
+# Läuft vor jedem Commit. Bricht der Hook ab, entsteht kein Commit.
+#
+# Einmalig einschalten:
+#   git config core.hooksPath .githooks
+#
+# Der Hook liegt im Repository und nicht in .git/hooks, damit ihn alle im
+# Team haben und Änderungen daran im Review sichtbar sind.
+
+set -e
+
+echo "pre-commit: Lint läuft ..."
+npm run lint
+
+echo "pre-commit: Tests laufen ..."
+npm test
+
+echo "pre-commit: alles grün."
