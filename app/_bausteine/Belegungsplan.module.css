@@ -1,0 +1,53 @@
+.leiste,
+.plan {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+}
+
+.leiste span {
+  padding: 0.25rem 0;
+  font-size: 0.75rem;
+  line-height: 1.3;
+  text-align: center;
+}
+
+.leiste b {
+  display: block;
+  font-size: 1rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.leiste .gewaehlt {
+  background: var(--dunkelgrau);
+  color: var(--weiss);
+}
+
+.plan {
+  height: 1.75rem;
+}
+
+.frei {
+  background: var(--gruen);
+  border-right: 1px solid var(--weiss);
+}
+
+.belegt {
+  background: var(--schraffur);
+  border-right: 1px solid var(--weiss);
+}
+
+.legende {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.legende span {
+  width: 1.75rem;
+  height: 1rem;
+}
+
+.legende span:not(:first-child) {
+  margin-left: 1rem;
+}

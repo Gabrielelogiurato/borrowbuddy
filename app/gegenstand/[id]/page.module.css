@@ -1,0 +1,132 @@
+.seite {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 1.5rem clamp(2rem, 6vw, 6rem);
+  padding: 2rem var(--rand) 4rem;
+}
+
+.seite > a,
+.seite > h1,
+.plan {
+  grid-column: 1 / -1;
+}
+
+.seite > a {
+  justify-self: start;
+}
+
+.seite h1 {
+  font-size: clamp(2.25rem, 6vw, 4.5rem);
+  font-weight: 800;
+  font-stretch: 112%;
+  letter-spacing: -0.02em;
+  overflow-wrap: break-word;
+  hyphens: auto;
+}
+
+.seite h2 {
+  font-size: 1.5rem;
+}
+
+.angaben {
+  display: grid;
+  align-content: start;
+  gap: 2rem;
+}
+
+.beschreibung {
+  max-width: 32ch;
+  font-size: 1.375rem;
+  line-height: 1.4;
+}
+
+.angaben dl > div {
+  display: grid;
+  grid-template-columns: 8rem minmax(0, 1fr);
+  padding: 0.75rem 0;
+  border-top: 1px solid var(--hellgrau);
+}
+
+.angaben dd {
+  font-weight: 700;
+}
+
+.ausleihen {
+  display: grid;
+  align-content: start;
+  gap: 1rem;
+  padding-top: 1rem;
+  border-top: 4px solid var(--gruen);
+}
+
+.formular {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 1rem;
+}
+
+.formular label {
+  display: grid;
+  gap: 0.25rem;
+}
+
+.formular input {
+  width: 100%;
+  min-width: 0;
+  height: 3.5rem;
+  padding: 0 0.75rem;
+  border: 1px solid var(--dunkelgrau);
+  background: var(--weiss);
+}
+
+.formular button {
+  height: 3.5rem;
+  border: 0;
+  background: var(--gruen);
+  color: var(--weiss);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.formular button:hover {
+  background: var(--dunkelgrau);
+}
+
+.formular button:disabled {
+  background: var(--dunkelgrau);
+  cursor: wait;
+}
+
+.formular button,
+.formular p {
+  grid-column: 1 / -1;
+}
+
+.fehler {
+  padding: 0.75rem 1rem;
+  background: var(--dunkelgrau);
+  color: var(--weiss);
+}
+
+.erfolg {
+  padding: 0.75rem 1rem;
+  border: 2px solid var(--gruen);
+}
+
+.plan {
+  margin-top: 1.5rem;
+}
+
+.plankopf {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.5rem 2rem;
+  margin-bottom: 1rem;
+}
+
+@media (max-width: 48rem) {
+  .seite {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
