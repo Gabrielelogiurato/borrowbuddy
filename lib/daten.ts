@@ -1,17 +1,16 @@
 /**
- * Feste Beispieldaten, bis lib/daten.ts von Mahmood fertig ist.
- *
- * Die Seiten benutzen nur die Funktionen ganz unten. Beim Umstieg müssen
- * darum nur die Importe in den Seiten angepasst werden. Die Funktionen sind
- * schon jetzt async, weil eine Datenbank nie sofort antwortet.
+ * Datenschicht für BorrowBuddy.
+ * Verwendet momentan lokale Beispieldaten.
  */
 import {
   type Ausleihe,
+  type Ausleihstatus,
   AusleiheFehler,
   istVerfuegbar,
   zeitraumGueltig,
-} from '../lib/ausleihe';
-import { heute, istDatum, plusTage } from './_hilfen/datum';
+  statusWechseln,
+} from './ausleihe';
+import { heute, istDatum, plusTage } from '../app/_hilfen/datum';
 
 export type Gegenstand = {
   id: string;
@@ -20,6 +19,19 @@ export type Gegenstand = {
   kategorie: string;
   besitzerId: string;
 };
+
+type Ausleihwunsch = Pick<
+  Ausleihe,
+  'gegenstandId' | 'ausleiherId' | 'von' | 'bis'
+>;
+
+export interface Datenquelle {
+  gegenstaende(): Promise<readonly Gegenstand[]>;
+  gegenstand(id: string): Promise<Gegenstand | undefined>;
+  ausleihen(): Promise<readonly Ausleihe[]>;
+  anlegen(wunsch: Ausleihwunsch): Promise<Ausleihe>;
+  aendern(ausleihe: Ausleihe): Promise<Ausleihe>;
+}
 
 /** Es gibt noch keine Anmeldung. Diese Person benutzt die App gerade. */
 export const ICH = 'noah';
@@ -181,25 +193,25 @@ export function personName(id: string): string {
   return PERSONEN[id] ?? 'Unbekannt';
 }
 
-export async function gegenstaendeLaden(): Promise<readonly Gegenstand[]> {
+async function lokaleGegenstaendeLaden(): Promise<readonly Gegenstand[]> {
   return GEGENSTAENDE;
 }
 
-export async function gegenstandLaden(
+async function lokalerGegenstandLaden(
   id: string,
 ): Promise<Gegenstand | undefined> {
   return GEGENSTAENDE.find((g) => g.id === id);
 }
 
-export async function ausleihenLaden(): Promise<readonly Ausleihe[]> {
+async function lokaleAusleihenLaden(): Promise<readonly Ausleihe[]> {
   return alleAusleihen();
 }
 
 /** Legt eine Anfrage an oder wirft einen AusleiheFehler mit dem Grund. */
-export async function ausleiheAnlegen(
-  wunsch: Pick<Ausleihe, 'gegenstandId' | 'ausleiherId' | 'von' | 'bis'>,
+	async function lokaleAusleiheAnlegen(
+  wunsch: Ausleihwunsch,
 ): Promise<Ausleihe> {
-  const gegenstand = await gegenstandLaden(wunsch.gegenstandId);
+  const gegenstand = await lokalerGegenstandLaden(wunsch.gegenstandId);
   if (!gegenstand) {
     throw new AusleiheFehler('Diesen Gegenstand gibt es nicht mehr.');
   }
@@ -235,3 +247,83 @@ export async function ausleiheAnlegen(
   alleAusleihen().push(neu);
   return neu;
 }
+  async function lokaleAusleiheAendern(
+  ausleihe: Ausleihe,
+): Promise<Ausleihe> {
+  const liste = alleAusleihen();
+
+  const index = liste.findIndex((a) => a.id === ausleihe.id);
+
+  const bisher = liste[index];
+
+  if (!bisher) {
+    throw new AusleiheFehler('Diese Ausleihe existiert nicht.');
+  }
+
+  const gegenstand = GEGENSTAENDE.find(
+    (g) => g.id === bisher.gegenstandId,
+  );
+
+  if (!gegenstand) {
+    throw new AusleiheFehler('Diesen Gegenstand gibt es nicht mehr.');
+  }
+
+  const aktualisiert = statusWechseln(
+    bisher,
+    ausleihe.status,
+    ICH,
+    gegenstand.besitzerId,
+  );
+
+  liste[index] = aktualisiert;
+
+  return aktualisiert;
+}
+const lokaleDatenquelle: Datenquelle = {
+  gegenstaende: lokaleGegenstaendeLaden,
+  gegenstand: lokalerGegenstandLaden,
+  ausleihen: lokaleAusleihenLaden,
+  anlegen: lokaleAusleiheAnlegen,
+  aendern: lokaleAusleiheAendern,
+};
+
+const datenquelle: Datenquelle = lokaleDatenquelle;
+
+export async function gegenstaendeLaden(): Promise<readonly Gegenstand[]> {
+  return datenquelle.gegenstaende();
+}
+
+export async function gegenstandLaden(
+  id: string,
+): Promise<Gegenstand | undefined> {
+  return datenquelle.gegenstand(id);
+}
+
+export async function ausleihenLaden(): Promise<readonly Ausleihe[]> {
+  return datenquelle.ausleihen();
+}
+
+export async function ausleiheAnlegen(
+  wunsch: Ausleihwunsch,
+): Promise<Ausleihe> {
+  return datenquelle.anlegen(wunsch);
+}
+
+export async function ausleiheStatusAendern(
+  id: string,
+  nach: Ausleihstatus,
+): Promise<Ausleihe> {
+  const ausleihen = await datenquelle.ausleihen();
+
+  const ausleihe = ausleihen.find((a) => a.id === id);
+
+  if (!ausleihe) {
+    throw new AusleiheFehler('Diese Ausleihe existiert nicht.');
+  }
+
+  return datenquelle.aendern({
+    ...ausleihe,
+    status: nach,
+  });
+}
+

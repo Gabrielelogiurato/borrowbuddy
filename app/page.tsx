@@ -10,7 +10,7 @@ import {
 import { naechsterFreierTag, tagesplan } from './_hilfen/belegung';
 import { heute, istDatum, kurzesDatum, zeitraumText } from './_hilfen/datum';
 import { filtern } from './_hilfen/suche';
-import { ausleihenLaden, gegenstaendeLaden } from './beispieldaten';
+import { ausleihenLaden, gegenstaendeLaden } from '../lib/daten';
 import styles from './page.module.css';
 
 /** In der Adresszeile kann ein Wert mehrfach stehen. Dann gilt der erste. */

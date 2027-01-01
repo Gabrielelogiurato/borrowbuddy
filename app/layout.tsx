@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import localFont from 'next/font/local';
 import Link from 'next/link';
-import { ICH, personName } from './beispieldaten';
+import { ICH, personName } from '../lib/daten';
 import './globals.css';
 import styles from './layout.module.css';
 
