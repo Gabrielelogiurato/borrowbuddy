@@ -4,13 +4,14 @@ import { connection } from 'next/server';
 import type { Ausleihe } from '../../lib/ausleihe';
 import { Status } from '../_bausteine/Status';
 import { zeitraumText } from '../_hilfen/datum';
+import { StatusAktionen } from './StatusAktionen';
 import {
   ausleihenLaden,
   type Gegenstand,
   gegenstaendeLaden,
   ICH,
   personName,
-} from '../beispieldaten';
+} from '../../lib/daten';
 import styles from './page.module.css';
 
 export const metadata: Metadata = { title: 'Meine Ausleihen' };
@@ -89,6 +90,14 @@ function Liste({
           <p>{person(e)}</p>
           <p>{zeitraumText(e.ausleihe.von, e.ausleihe.bis)}</p>
           <Status status={e.ausleihe.status} />
+          {e.gegenstand.besitzerId === ICH &&
+  (e.ausleihe.status === 'angefragt' ||
+    e.ausleihe.status === 'bestaetigt') && (
+    <StatusAktionen
+      ausleiheId={e.ausleihe.id}
+      status={e.ausleihe.status}
+    />
+  )}
         </li>
       ))}
     </ul>

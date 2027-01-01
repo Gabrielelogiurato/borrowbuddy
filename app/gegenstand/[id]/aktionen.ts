@@ -2,7 +2,7 @@
 
 import { refresh } from 'next/cache';
 import { AusleiheFehler } from '../../../lib/ausleihe';
-import { ausleiheAnlegen, ICH } from '../../beispieldaten';
+import { ausleiheAnlegen, ICH } from '../../../lib/daten';
 
 /** Die Daten kommen mit zurück, damit das Formular nach einem Fehler gefüllt bleibt. */
 export type Ergebnis = { von: string; bis: string } & (

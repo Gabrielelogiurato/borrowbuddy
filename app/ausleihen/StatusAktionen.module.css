@@ -1,0 +1,51 @@
+.aktionen {
+  grid-column: 1 / -1;
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.aktionen button {
+  font: inherit;
+  font-weight: 600;
+  padding: 10px 18px;
+  min-height: 40px;
+  border: 2px solid #00533d;
+  background: #00533d;
+  color: white;
+  cursor: pointer;
+  transition: background-color 0.2s, color 0.2s;
+}
+
+.aktionen button:hover {
+  background: #003d2d;
+  border-color: #003d2d;
+}
+
+.aktionen button[value='abgelehnt'] {
+  background: white;
+  color: #333333;
+  border-color: #333333;
+}
+
+.aktionen button[value='abgelehnt']:hover {
+  background: #333333;
+  color: white;
+}
+
+.aktionen button:focus-visible {
+  outline: 3px solid #00533d;
+  outline-offset: 3px;
+}
+
+.aktionen button:disabled {
+  opacity: 0.5;
+  cursor: wait;
+}
+
+.meldung {
+  flex-basis: 100%;
+  color: #b42318;
+  text-align: right;
+}

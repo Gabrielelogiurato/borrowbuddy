@@ -14,7 +14,7 @@ import {
   gegenstandLaden,
   ICH,
   personName,
-} from '../../beispieldaten';
+} from '../../../lib/daten';
 import { Ausleihformular } from './Ausleihformular';
 import styles from './page.module.css';
 
